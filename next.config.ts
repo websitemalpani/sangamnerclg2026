@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const legacyAliases: Record<string, string> = {
+  "/contact-us": "/contact",
   "/arts-sanskrit-publication": "/arts-sanskrit",
   "/arts-sanskrit-research-project": "/arts-sanskrit",
   "/commerce-bba-programme": "/commerce-bba",
@@ -33,22 +34,17 @@ const legacyAliases: Record<string, string> = {
   "/research-new": "/research",
   "/results": "/examination",
   "/science-microbiology-research-center": "/science-microbiology",
-  "/students-corner-board-of-students-development": "/students-corner",
-  "/students-corner-board-of-students-development-photogallery": "/students-corner",
-  "/students-corner-cultural-forum": "/students-corner",
-  "/students-corner-cultural-forum-photogallery": "/students-corner",
-  "/students-corner-earn-and-learn": "/students-corner",
-  "/students-corner-earn-and-learn-faculty": "/students-corner",
-  "/students-corner-earn-and-learn-glimpses-of-work": "/students-corner",
-  "/students-corner-earn-and-learn-photogallery": "/students-corner",
-  "/students-corner-ncc": "/students-corner",
-  "/students-corner-ncc-faculty": "/students-corner",
-  "/students-corner-ncc-parades-and-activities": "/students-corner",
-  "/students-corner-ncc-photogallery": "/students-corner",
-  "/students-corner-ncc-training": "/students-corner",
-  "/students-corner-nss": "/students-corner",
-  "/students-corner-nss-glimpses-of-activities": "/students-corner",
-  "/students-corner-nss-program-officers": "/students-corner",
+  "/students-corner-board-of-students-development-photogallery": "/students-corner-board-of-students-development",
+  "/students-corner-cultural-forum-photogallery": "/students-corner-cultural-forum",
+  "/students-corner-earn-and-learn-faculty": "/students-corner-earn-and-learn",
+  "/students-corner-earn-and-learn-glimpses-of-work": "/students-corner-earn-and-learn",
+  "/students-corner-earn-and-learn-photogallery": "/students-corner-earn-and-learn",
+  "/students-corner-ncc-faculty": "/students-corner-ncc",
+  "/students-corner-ncc-parades-and-activities": "/students-corner-ncc",
+  "/students-corner-ncc-photogallery": "/students-corner-ncc",
+  "/students-corner-ncc-training": "/students-corner-ncc",
+  "/students-corner-nss-glimpses-of-activities": "/students-corner-nss",
+  "/students-corner-nss-program-officers": "/students-corner-nss",
 };
 
 const phpAliases: Record<string, string> = {
@@ -62,6 +58,10 @@ const phpAliases: Record<string, string> = {
   "/nirf-prescribed-formats.php": "/nirf",
   "/nirf-student-details.php": "/nirf",
 };
+
+// The dev server's webpack runtime evaluates code with eval(); without this, React never hydrates
+// in `next dev` (lightbox, tabs and menus stop working). Production builds keep the strict policy.
+const devEval = process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -80,7 +80,7 @@ const nextConfig: NextConfig = {
     return [{
       source: "/(.*)",
       headers: [
-        { key: "Content-Security-Policy", value: "default-src 'self'; base-uri 'self'; form-action 'self' https:; frame-ancestors 'self'; frame-src https:; img-src 'self' data: https:; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https:; upgrade-insecure-requests" },
+        { key: "Content-Security-Policy", value: `default-src 'self'; base-uri 'self'; form-action 'self' https:; frame-ancestors 'self'; frame-src https:; img-src 'self' data: https:; object-src 'none'; script-src 'self' 'unsafe-inline'${devEval}; style-src 'self' 'unsafe-inline' https:; upgrade-insecure-requests` },
         { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         { key: "X-Content-Type-Options", value: "nosniff" },

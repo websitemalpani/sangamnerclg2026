@@ -68,6 +68,7 @@ export function getLegacyPage(slug: string): LegacyPage | null {
   if (slug === "iqac") transformIqac($);
   if (slug === "aqar-reports" || slug === "policies-and-procedures") transformIqacResourcePage($, slug);
   if (usesFacultyResponsiveTable(slug)) transformFacultyTables($);
+  const hasGenericTables = transformGenericTables($);
   const hasDepartmentSuite = transformDepartmentSuite($);
   const hasIqacNavigation = transformIqacNavigation($);
   const hasLibrarySubpage = usesLibrarySubpage(slug) ? transformLibrarySubpage($) : false;
@@ -80,6 +81,7 @@ export function getLegacyPage(slug: string): LegacyPage | null {
   if (usesBosResponsiveTable(slug)) linkedStyles.push(readStyle("sections/bos-responsive.css"));
   if (usesFacultyResponsiveTable(slug)) linkedStyles.push(readStyle("sections/faculty-table.css"));
   if (hasDepartmentSuite) linkedStyles.push(readStyle("sections/department-suite.css"));
+  if (hasGenericTables) linkedStyles.push(readStyle("sections/responsive-table.css"));
   if (slug === "iqac") linkedStyles.push(readStyle("sections/iqac-creative.css"));
   if (slug === "aqar-reports" || slug === "policies-and-procedures") linkedStyles.push(readStyle("sections/iqac-resources.css"));
   if (hasIqacNavigation) linkedStyles.push(readStyle("sections/iqac-nav.css"));
@@ -88,7 +90,11 @@ export function getLegacyPage(slug: string): LegacyPage | null {
   if (slug === "contact") linkedStyles.push(readStyle("sections/contact-creative.css"));
   const libraryRoot = $(".library-suite-layout").first();
   const main = $("body main").first();
-  const html = libraryRoot.length ? $.html(libraryRoot) : main.length ? $.html(main) : ($("body").html() || "");
+  // A nested <main> loses the padded page container around it; keep that spacing.
+  const mainHtml = main.length && !main.parent().is("body") && !main.is(".department-suite")
+    ? `<div class="legacy-main-frame mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10 py-8">${$.html(main)}</div>`
+    : $.html(main);
+  const html = libraryRoot.length ? $.html(libraryRoot) : main.length ? mainHtml : ($("body").html() || "");
 
   return { slug, title, description, html, css: [...linkedStyles, ...inlineStyles].join("\n") };
 }
@@ -373,6 +379,10 @@ function transformBosTable($: cheerio.CheerioAPI) {
 
     const defaultLabels = ["Sr. No.", "Name", "Institution", "Address", "Email", "Contact"];
     let labels = [...defaultLabels];
+    // Span title/section rows across the real column count, not a fixed 6 (a phantom 6th column
+    // left an empty strip on the right of 5-column tables).
+    const columnCount = Math.max(1, ...rows.toArray().map((row) => $(row).children("td, th").toArray()
+      .reduce((sum, cell) => sum + (Number($(cell).attr("colspan")) || 1), 0)).filter((n) => n > 1));
 
     rows.each((index, rowElement) => {
       const row = $(rowElement);
@@ -380,7 +390,7 @@ function transformBosTable($: cheerio.CheerioAPI) {
       const text = cleanText(row.text());
 
       if (cells.length === 1) {
-        cells.first().attr("colspan", String(labels.length));
+        cells.first().attr("colspan", String(columnCount));
         row.addClass(index < 2 ? "bos-responsive-title" : "bos-responsive-section");
         return;
       }
@@ -433,6 +443,94 @@ function transformFacultyTables($: cheerio.CheerioAPI) {
       cells.each((index, cell) => { $(cell).attr("data-label", labels[index] || ""); });
     });
   });
+}
+
+// Any table not already handled by the BOS/faculty transforms: label each cell from its header so
+// phones can show one card per row instead of a clipped horizontal scroller. Rowspan cells are
+// copied into the rows they cover (hidden on desktop) so each mobile card is complete.
+function transformGenericTables($: cheerio.CheerioAPI) {
+  let found = false;
+  $("table").each((_, tableElement) => {
+    const table = $(tableElement);
+    if (table.is(".bos-responsive-table, .faculty-table") || table.find("table").length) return;
+    const rows = table.find("tr").filter((_, row) => $(row).closest("table").is(table));
+    const firstHeader = rows.toArray().findIndex((row) => $(row).children("th").length > 1);
+    if (firstHeader < 0) return;
+    // Header block: the first multi-<th> row plus following rows made only of <th> cells.
+    const headerRows = [rows[firstHeader]];
+    const headerSpan = Math.max(1, ...$(rows[firstHeader]).children("th").map((_, th) => Number($(th).attr("rowspan") || 1)).get());
+    for (let i = firstHeader + 1; i < rows.length; i++) {
+      const cells = $(rows[i]).children("td, th");
+      const coveredByRowspan = i < firstHeader + headerSpan;
+      if (!coveredByRowspan && (!cells.length || cells.filter("td").length)) break;
+      headerRows.push(rows[i]);
+    }
+    const grid: string[][] = [];
+    headerRows.forEach((rowElement, rowIndex) => {
+      grid[rowIndex] ||= [];
+      let col = 0;
+      $(rowElement).children("td, th").each((_, th) => {
+        while (grid[rowIndex][col] !== undefined) col += 1;
+        const label = cleanText($(th).text());
+        const colspan = Number($(th).attr("colspan") || 1);
+        const rowspan = Number($(th).attr("rowspan") || 1);
+        for (let r = 0; r < rowspan; r++) for (let c = 0; c < colspan; c++) {
+          grid[rowIndex + r] ||= [];
+          grid[rowIndex + r][col + c] = r === 0 ? label : "";
+        }
+        col += colspan;
+      });
+    });
+    const width = Math.max(...grid.map((row) => row.length));
+    const labels = Array.from({ length: width }, (_, col) => grid.map((row) => row[col]).filter(Boolean).filter((part, i, all) => all.indexOf(part) === i).join(" · "));
+    if (labels.length < 2) return;
+    const header = $(headerRows);
+
+    found = true;
+    table.addClass(labels.length <= 3 ? "resp-table resp-table--compact" : "resp-table");
+    table.parent().addClass("resp-table-wrap");
+    header.addClass("resp-table-head");
+
+    const carried: Array<{ cell: ReturnType<typeof $>; left: number } | undefined> = [];
+    rows.each((_, rowElement) => {
+      const row = $(rowElement);
+      if (headerRows.includes(rowElement) || rows.index(rowElement) < firstHeader) return;
+      const cells = row.children("td, th").toArray();
+      if (cells.length === 1 && Number($(cells[0]).attr("colspan") || 1) > 1) { row.addClass("resp-table-group"); return; }
+      row.addClass("resp-table-row");
+
+      const placed: Array<{ col: number; cell: ReturnType<typeof $>; dup: boolean }> = [];
+      let col = 0;
+      const fillCarried = () => {
+        while (carried[col]) {
+          const entry = carried[col]!;
+          placed.push({ col, cell: entry.cell.clone().removeAttr("rowspan").removeAttr("id").addClass("resp-table-dup").attr("aria-hidden", "true"), dup: true });
+          entry.left -= 1;
+          if (entry.left <= 0) carried[col] = undefined;
+          col += 1;
+        }
+      };
+      fillCarried();
+      for (const cellElement of cells) {
+        const cell = $(cellElement);
+        cell.attr("data-label", labels[col] || "");
+        placed.push({ col, cell, dup: false });
+        const span = Number(cell.attr("rowspan") || 1);
+        if (span > 1) carried[col] = { cell, left: span - 1 };
+        col += Number(cell.attr("colspan") || 1);
+        fillCarried();
+      }
+      if (placed.some((entry) => entry.dup)) {
+        row.children("td, th").remove();
+        placed.sort((a, b) => a.col - b.col).forEach((entry) => row.append(entry.cell));
+      }
+      row.children("td, th").each((_, cell) => {
+        if (!cleanText($(cell).text()) && !$(cell).find("img,a,svg").length) $(cell).addClass("resp-table-blank");
+      });
+      if (row.children("td, th").toArray().every((cell) => !cleanText($(cell).text()) && !$(cell).find("img,a").length)) row.addClass("resp-table-empty");
+    });
+  });
+  return found;
 }
 
 // Department profile pages share a legacy structure. Adding stable, semantic hooks here

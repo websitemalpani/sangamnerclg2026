@@ -1,0 +1,79 @@
+/* Generic legacy tables (cells labelled by transformGenericTables in lib/legacy-pages.ts).
+   Wide screens: normal table. Phones: 2-3 column tables just fit the width; wider tables
+   become one card per row. Rowspan copies (.resp-table-dup) only show in card mode. */
+.legacy-page .resp-table-dup { display: none !important; }
+.legacy-page .resp-table-empty { display: none; }
+
+@media (max-width: 700px) {
+  /* Compact tables: drop the forced min-width so they fit the screen. */
+  .legacy-page .resp-table--compact { min-width: 0 !important; }
+  .legacy-page .resp-table--compact td,
+  .legacy-page .resp-table--compact th { padding: .6rem .65rem !important; overflow-wrap: break-word; }
+  .legacy-page .resp-table--compact .resp-table-head > * { overflow-wrap: normal; word-break: normal; width: auto !important; }
+
+  /* Card tables. */
+  .legacy-page .resp-table-wrap:has(> .resp-table:not(.resp-table--compact)) {
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .legacy-page .resp-table:not(.resp-table--compact),
+  .legacy-page .resp-table:not(.resp-table--compact) > thead,
+  .legacy-page .resp-table:not(.resp-table--compact) > tbody,
+  .legacy-page .resp-table:not(.resp-table--compact) > * > tr,
+  .legacy-page .resp-table:not(.resp-table--compact) > * > tr > td,
+  .legacy-page .resp-table:not(.resp-table--compact) > * > tr > th {
+    display: block;
+    width: 100% !important;
+  }
+  .legacy-page .resp-table:not(.resp-table--compact) { min-width: 0 !important; background: transparent !important; }
+  .legacy-page .resp-table:not(.resp-table--compact) .resp-table-head { display: none !important; }
+  .legacy-page .resp-table:not(.resp-table--compact) .resp-table-dup { display: block !important; }
+
+  .legacy-page .resp-table:not(.resp-table--compact) .resp-table-row {
+    margin-bottom: .75rem;
+    padding: .3rem 0;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #fff !important;
+    box-shadow: 0 8px 22px -16px rgba(17, 29, 69, .45);
+  }
+  .legacy-page .resp-table:not(.resp-table--compact) .resp-table-row > :is(td, th) {
+    padding: .5rem .9rem !important;
+    border: 0 !important;
+    border-top: 1px dashed #e2e8f0 !important;
+    background: transparent !important;
+    color: #334155;
+    font-size: .875rem !important;
+    line-height: 1.45 !important;
+    text-align: left !important;
+    overflow-wrap: anywhere;
+  }
+  .legacy-page .resp-table:not(.resp-table--compact) .resp-table-row > :first-child { border-top: 0 !important; }
+  .legacy-page .resp-table:not(.resp-table--compact) .resp-table-row > :is(td, th)::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: .1rem;
+    color: #64748b;
+    font-size: .68rem;
+    font-weight: 800;
+    letter-spacing: .05em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+  .legacy-page .resp-table:not(.resp-table--compact) .resp-table-row > [data-label=""]::before { display: none; }
+  /* Empty cells add noise to a card; drop them. */
+  .legacy-page .resp-table:not(.resp-table--compact) .resp-table-row > .resp-table-blank { display: none !important; }
+  .legacy-page .resp-table:not(.resp-table--compact) .resp-table-group > :is(td, th) {
+    margin: 1rem 0 .6rem;
+    padding: .65rem .9rem !important;
+    border: 0 !important;
+    border-radius: 12px;
+    background: #eff6ff !important;
+    color: #1e3a8a !important;
+    font-weight: 800;
+  }
+}

@@ -77,7 +77,7 @@
   box-shadow:0 18px 38px -34px #111d457d;
 }
 .legacy-page .department-suite__content>.space-y-1{
-  max-width:78ch;
+  max-width:none;
 }
 .legacy-page .department-suite__content :is(h2,h3){
   margin-top:1.85rem!important;
@@ -89,7 +89,10 @@
 .legacy-page .department-suite__content a{color:#1f5cac;text-underline-offset:3px}
 .legacy-page .department-suite__content :is(ul,ol){padding-left:1.2rem}
 .legacy-page .department-suite__content :is(ul,ol)>li{padding-left:.2rem}
-.legacy-page .department-suite__content img{max-width:100%;height:auto}
+/* Keep explicit Tailwind sizes (e.g. square faculty photos h-20/h-24) instead of forcing height:auto. */
+.legacy-page .department-suite__content img{max-width:100%}
+.legacy-page .department-suite__content img:not([class*="h-"]){height:auto}
+.legacy-page .department-suite__content a.break-all{word-break:normal;overflow-wrap:anywhere}
 @media(max-width:900px){
   .legacy-page .department-suite{padding-top:1.25rem!important}
   .legacy-page .department-suite__layout{gap:1rem!important}

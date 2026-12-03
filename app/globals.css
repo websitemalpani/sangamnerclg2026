@@ -437,7 +437,6 @@
 .legacy-page nav ul{list-style:none;padding-left:0!important}
 /* Plain links inside dark (text-white) banners inherit white instead of the default link blue. */
 .legacy-page [class*="text-white"]>a:not([class*="bg-"],[class*="text-white"],[class*="text-blue"],[class*="text-slate"],[class*="text-amber"],[class*="text-orange"],[class*="text-emerald"],[class*="text-green"],[class*="text-red"],[class*="text-yellow"]){color:inherit}
-.legacy-page p{max-width:78ch}
 .legacy-page :is(h1,h2,h3,h4)+p{margin-top:.65rem}
 .legacy-page :is(section,article) :is(h2,h3){margin-bottom:.75rem}
 /* Semantic heading levels take precedence over legacy text utility classes. */
@@ -684,3 +683,22 @@
 .administration-tabs{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.15rem 0 1.8rem}.administration-tabs a{position:relative;isolation:isolate;display:flex;align-items:center;gap:.5rem;min-height:3.05rem;padding:.78rem 1.12rem;border:1px solid #d6e0ed;border-radius:1rem;background:linear-gradient(145deg,#fff,#f8fbff);color:#163560;font-size:.86rem;font-weight:800;line-height:1;text-decoration:none;white-space:nowrap;box-shadow:0 4px 12px rgba(15,36,95,.045);transition:transform .18s ease,border-color .18s ease,background-color .18s ease,color .18s ease,box-shadow .18s ease}.administration-tabs a::before{width:.42rem;height:.42rem;border-radius:50%;background:#f3b51b;box-shadow:0 0 0 3px #fff4cc;content:""}.administration-tabs a:hover,.administration-tabs a:focus-visible{transform:translateY(-2px);border-color:#1f5cac;background:#eef5ff;color:#1554a2;box-shadow:0 9px 18px rgba(31,92,172,.13);outline:none}.administration-tabs a[aria-current="page"]{border-color:#1f5cac;background:linear-gradient(135deg,#e7f0ff,#f8fbff);color:#1554a2;box-shadow:0 8px 18px rgba(31,92,172,.13)}.administration-tabs a[aria-current="page"]::before{background:#1f5cac;box-shadow:0 0 0 4px #cfe1ff}
 @media(max-width:700px){.administration-tabs{flex-wrap:nowrap;overflow-x:auto;margin-block:1rem;padding:0 .1rem .4rem;scrollbar-width:thin}.administration-tabs a{flex:0 0 auto;min-height:2.8rem;padding:.7rem .95rem;font-size:.8rem}}
 
+
+/* NIRF — report download links shown as clear buttons, aligned at the bottom of each card. */
+.legacy-page--nirf .rounded-xl.bg-slate-50{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:.75rem;background:#fff!important;box-shadow:0 10px 24px -20px #111d4580}
+.legacy-page--nirf .rounded-xl.bg-slate-50>p{margin:0!important}
+.legacy-page--nirf .rounded-xl.bg-slate-50>a[href]{justify-content:center;width:100%;padding:.65rem .9rem;border-radius:999px;background:#1e40af;color:#fff!important;font-size:.8125rem!important;line-height:1.3;text-align:center;text-decoration:none;transition:background-color .2s ease,transform .2s ease}
+.legacy-page--nirf .rounded-xl.bg-slate-50>a[href]:hover,.legacy-page--nirf .rounded-xl.bg-slate-50>a[href]:focus-visible{background:#111d45;color:#ffd84d!important;transform:translateY(-1px)}
+@media(prefers-reduced-motion:reduce){.legacy-page--nirf .rounded-xl.bg-slate-50>a[href]{transition:none}}
+
+/* Photo gallery captions (department galleries): readable strip over the bottom of each photo. */
+.legacy-page a.aspect-square>.gallery-caption{position:absolute;inset:auto 0 0 0;z-index:1;padding:1.6rem .65rem .55rem;background:linear-gradient(180deg,transparent,#0b1736e6 55%);color:#fff;font-size:.74rem;font-weight:700;line-height:1.3}
+@media(max-width:640px){.legacy-page a.aspect-square>.gallery-caption{font-size:.68rem;padding:1.2rem .5rem .45rem}}
+
+/* Student's Corner sub-pages (converted from the legacy site). */
+.legacy-page .students-corner-article>:first-child{margin-top:0}
+.legacy-page .students-corner-article h3{margin:1.6rem 0 .6rem;color:#123f77;font:800 1.08rem/1.3 var(--font-display)}
+.legacy-page .students-corner-article p{margin:0 0 .9rem}
+.legacy-page .students-corner-article ul,.legacy-page .students-corner-article ol{margin:0 0 1rem;padding-left:1.25rem}
+.legacy-page .students-corner-article li{margin:.3rem 0}
+.legacy-page .students-corner-article a{color:#1f5cac;font-weight:700;overflow-wrap:anywhere}

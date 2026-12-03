@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Award, BadgeIndianRupee, ClipboardCheck, Database, FileText, GraduationCap, Library, MessageSquareQuote, Scale, ShieldCheck, Sparkles, Target, BookOpen, BriefcaseBusiness, Building2, ChartNoAxesColumnIncreasing, FileCheck2, FlaskConical, HeartHandshake, Lightbulb, Phone, Telescope, UsersRound } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Award, BadgeIndianRupee, ClipboardCheck, Database, FileText, GraduationCap, Library, MessageSquareQuote, Scale, ShieldCheck, Sparkles, Target, BookOpen, BriefcaseBusiness, Building2, ChartNoAxesColumnIncreasing, FileCheck2, FlaskConical, HeartHandshake, Lightbulb, Megaphone, MonitorPlay, Newspaper, Phone, Send, Telescope, UsersRound } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { CountUp } from "@/components/home/CountUp";
@@ -21,6 +21,8 @@ const quickLinks = [
   ["Programme Outcomes", "/programme-outcomes", Target],
   ["Library e‑Databases", "/library-e-databases", Library],
   ["RTI", "/rti-info", Scale],
+  ["SWAYAM", "https://swayam.gov.in/", MonitorPlay],
+  ["Telegram channel", "https://t.me/SangamnerCollege", Send],
 ] as const;
 
 const essentials = [
@@ -59,7 +61,20 @@ const campus = [
   ["/images/gallery/gallery1.jpg", "Built for learning", "Classrooms, labs & more"],
 ] as const;
 
-const notices = ["F.Y.B.A. Admission Notice", "F.Y.B.Sc. Admission Notice", "F.Y.B.Voc. Admission Notice", "F.Y.B.Com. Admission Notice"];
+const notices = [
+  ["Admission", "F.Y.B.A. Admission Notice", "/application"],
+  ["Admission", "F.Y.B.Sc. Admission Notice", "/application"],
+  ["Admission", "F.Y.B.Voc. Admission Notice", "/application"],
+  ["Admission", "F.Y.B.Com. Admission Notice", "/application"],
+  ["Examination", "Examination notices & results", "/examination"],
+] as const;
+
+const news = [
+  ["Campus", "College academic and cultural activities", "/news-and-events"],
+  ["Research", "Research, innovation and outreach programmes", "/news-and-events"],
+  ["Gallery", "Campus memories and photo gallery", "/photo-gallery"],
+  ["Archive", "Academic Year 2024-2025", "/news-and-events"],
+] as const;
 
 export default function Home() {
   return <>
@@ -105,9 +120,12 @@ export default function Home() {
           <p id="quick-links-title">Important links</p>
           <small>Reports, compliance &amp; more</small>
         </div>
-        <ul>{quickLinks.map(([label, href, Icon]) => <li key={href}><Link href={href}>
-          <span className={s.quickIcon}><Icon /></span><span className={s.quickLabel}>{label}</span><ArrowUpRight className={s.quickArrow} />
-        </Link></li>)}</ul>
+        <ul>{quickLinks.map(([label, href, Icon]) => {
+          const inner = <><span className={s.quickIcon}><Icon /></span><span className={s.quickLabel}>{label}</span><ArrowUpRight className={s.quickArrow} /></>;
+          return <li key={href}>{href.startsWith("http")
+            ? <a href={href} target="_blank" rel="noopener noreferrer">{inner}</a>
+            : <Link href={href}>{inner}</Link>}</li>;
+        })}</ul>
       </div>
     </nav>
 
@@ -182,12 +200,23 @@ export default function Home() {
       <div className={`container ${s.updatesGrid}`}>
         <div className={s.board}>
           <header><p className={s.eyebrow}>Stay informed</p><h2>What&apos;s happening <em>now.</em></h2></header>
-          <ul>{notices.map((n, i) => <li key={n}><Link href="/application">
-            <span className={s.noticeDate}>{String(i + 1).padStart(2, "0")}</span>
-            <span><small>Admission</small><b>{n}</b></span><ArrowRight />
-          </Link></li>)}
-            <li><Link href="/news-and-events"><span className={s.noticeDate}>05</span><span><small>Archive</small><b>Academic Year 2024-2025</b></span><ArrowRight /></Link></li>
-          </ul>
+          <div className={s.boardCols}>
+            <section aria-labelledby="notices-title">
+              <h3 id="notices-title" className={s.boardTitle}><Megaphone /> Notices &amp; circulars</h3>
+              <ul>{notices.map(([kind, title, href], i) => <li key={title}><Link href={href}>
+                <span className={s.noticeDate}>{String(i + 1).padStart(2, "0")}</span>
+                <span><small>{kind}</small><b>{title}</b></span><ArrowRight />
+              </Link></li>)}</ul>
+            </section>
+            <section aria-labelledby="news-title">
+              <h3 id="news-title" className={s.boardTitle}><Newspaper /> News &amp; events</h3>
+              <ul>{news.map(([kind, title, href], i) => <li key={title}><Link href={href}>
+                <span className={s.noticeDate}>{String(i + 1).padStart(2, "0")}</span>
+                <span><small>{kind}</small><b>{title}</b></span><ArrowRight />
+              </Link></li>)}</ul>
+              <a className={s.telegram} href="https://t.me/SangamnerCollege" target="_blank" rel="noopener noreferrer"><Send /> Join our Telegram channel <ArrowUpRight /></a>
+            </section>
+          </div>
           <Link className={s.textLink} href="/news-and-events">View all updates <ArrowRight /></Link>
         </div>
         <Link href="/research" className={s.research}>
