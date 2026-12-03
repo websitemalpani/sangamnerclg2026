@@ -31,12 +31,12 @@
   vertical-align: top;
 }
 
-.bos-responsive-table td:nth-child(1) { width: 6%; text-align: center; }
-.bos-responsive-table td:nth-child(2) { width: 17%; }
-.bos-responsive-table td:nth-child(3) { width: 20%; }
-.bos-responsive-table td:nth-child(4) { width: 23%; }
-.bos-responsive-table td:nth-child(5) { width: 22%; }
-.bos-responsive-table td:nth-child(6) { width: 12%; }
+.bos-responsive-table :is(td,th):nth-child(1) { width: 6%; text-align: center; }
+.bos-responsive-table :is(td,th):nth-child(2) { width: 17%; }
+.bos-responsive-table :is(td,th):nth-child(3) { width: 20%; }
+.bos-responsive-table :is(td,th):nth-child(4) { width: 23%; }
+.bos-responsive-table :is(td,th):nth-child(5) { width: 22%; }
+.bos-responsive-table :is(td,th):nth-child(6) { width: 12%; }
 
 .bos-responsive-table .bos-responsive-title td {
   padding: .8rem 1rem !important;

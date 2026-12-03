@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -17,10 +18,11 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import styles from "./library.module.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Library & Knowledge Resource Centre | Sangamner College",
   description: "Explore Sangamner College library services, catalogues, e-resources, archives, syllabi, and student facilities.",
-};
+  path: "/library",
+});
 
 const navigation = [
   ["Membership & rules", "/library-membership"],

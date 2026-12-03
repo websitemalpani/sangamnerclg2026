@@ -6,7 +6,14 @@ import { Header } from "@/components/Header";
 import { CountUp } from "@/components/home/CountUp";
 import { HomeAnimations } from "@/components/home/HomeAnimations";
 import { ProgramExplorer, type Program } from "@/components/home/ProgramExplorer";
+import { pageMetadata } from "@/lib/seo";
 import s from "./home.module.css";
+
+export const metadata = pageMetadata({
+  title: "Sangamner College | Learn. Discover. Lead.",
+  description: "Sangamner College is an autonomous, NAAC A+ institution offering education in Arts, Commerce, Science and vocational studies.",
+  path: "/",
+});
 
 const honours = ["Autonomous", "NAAC A+", "CGPA 3.58", "DBT Star Status", "DST FIST", "Best College Award", "Est. 1961"];
 

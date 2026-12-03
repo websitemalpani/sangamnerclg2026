@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -6,10 +7,11 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import styles from "../arts/arts.module.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Commerce & Management | Sangamner College",
   description: "Commerce & Management department at Sangamner College — BBA, BBA(CA)/BCA and Commerce programs.",
-};
+  path: "/commerce",
+});
 
 const departments = [
   { name: "BBA", href: "/commerce-bba", icon: "/images/commerce/bba.png", tone: "blue" },

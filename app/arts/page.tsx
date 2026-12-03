@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -6,10 +7,11 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import styles from "./arts.module.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Humanities | Sangamner College",
   description: "Humanities (Arts) department at Sangamner College — Economics, English, Hindi, History, Marathi, Philosophy, Physical Education, Political Science, Sanskrit and Yoga.",
-};
+  path: "/arts",
+});
 
 const departments = [
   { name: "Economics", href: "/arts-economics", icon: "/images/arts/economics.png", tone: "blue" },

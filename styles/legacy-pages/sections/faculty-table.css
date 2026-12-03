@@ -1,4 +1,4 @@
-/* Faculty profile tables: a normal table on wide screens, one card per person on phones.
+/* Faculty profile tables: a normal table in wide boxes, one card per person in narrow ones.
    Cells carry data-label attributes added by transformFacultyTables in lib/legacy-pages.ts. */
 
 .legacy-page .faculty-table th:first-child { width: 4.5rem; }
@@ -11,7 +11,11 @@
   letter-spacing: .02em;
 }
 
-@media (max-width: 700px) {
+/* Cards follow the width of the box the table sits in (not the screen), so a narrow content
+   column on a tablet also gets cards instead of a squeezed or scrolling table. */
+.legacy-page :has(> .faculty-table-wrap) { container-type: inline-size; }
+
+@container (max-width: 700px) {
   .legacy-page .faculty-table-wrap {
     overflow: visible;
     border: 0;
@@ -103,4 +107,13 @@
     border: 0 !important;
     border-radius: 12px;
   }
+}
+
+/* Above phone width: drop the forced min-width so the table fits instead of scrolling sideways. */
+@media (min-width: 701px) {
+  .legacy-page .faculty-table { min-width: 0 !important; }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  .legacy-page .faculty-table :is(td, th) { padding-inline: .55rem !important; font-size: .8125rem !important; }
+  .legacy-page .faculty-table th:first-child { width: 3.25rem; }
 }

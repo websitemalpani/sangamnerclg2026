@@ -4,11 +4,15 @@
 .legacy-page .resp-table-dup { display: none !important; }
 .legacy-page .resp-table-empty { display: none; }
 
-@media (max-width: 700px) {
+/* Card mode follows the width of the box the table sits in, not the screen. */
+.legacy-page :has(> .resp-table-wrap) { container-type: inline-size; }
+
+@container (max-width: 700px) {
   /* Compact tables: drop the forced min-width so they fit the screen. */
   .legacy-page .resp-table--compact { min-width: 0 !important; }
   .legacy-page .resp-table--compact td,
   .legacy-page .resp-table--compact th { padding: .6rem .65rem !important; overflow-wrap: break-word; }
+  .legacy-page .resp-table--compact td { overflow-wrap: anywhere; }
   .legacy-page .resp-table--compact .resp-table-head > * { overflow-wrap: normal; word-break: normal; width: auto !important; }
 
   /* Card tables. */
@@ -76,4 +80,18 @@
     color: #1e3a8a !important;
     font-weight: 800;
   }
+}
+
+/* Above phone width, tables drop their forced desktop min-width and wrap to fit the content
+   box instead of scrolling sideways. Tablets also get tighter cell padding. */
+@media (min-width: 701px) {
+  .legacy-page .resp-table { min-width: 0 !important; }
+}
+/* Tablets: a long word may break as a last resort rather than push the table past its box. */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .legacy-page :is(.resp-table, .faculty-table) td { overflow-wrap: anywhere; }
+  .legacy-page :is(.resp-table, .faculty-table) th { hyphens: auto; }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  .legacy-page .resp-table :is(td, th) { padding-inline: .6rem !important; }
 }

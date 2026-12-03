@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -24,10 +25,11 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import styles from "./departments.module.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Academic Departments | Sangamner College",
   description: "Explore the humanities, commerce, science, technology and vocational departments at Sangamner College.",
-};
+  path: "/departments",
+});
 
 const schools = [
   {

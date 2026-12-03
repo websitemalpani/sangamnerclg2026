@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -6,10 +7,11 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import styles from "../arts/arts.module.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Science & Technology | Sangamner College",
   description: "Science & Technology department at Sangamner College — Botany, Chemistry, Computer Science, Electronic Science, Geography, Mathematics & Statistics, Microbiology, Physics and Zoology.",
-};
+  path: "/science",
+});
 
 const departments = [
   { name: "Botany", href: "/science-botany", icon: "/images/science/botany.png", tone: "blue" },

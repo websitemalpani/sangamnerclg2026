@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { LegacyEnhancements } from "@/components/LegacyEnhancements";
 import { getLegacyPage, getLegacySlugs } from "@/lib/legacy-pages";
+import { pageMetadata } from "@/lib/seo";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -15,7 +16,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const page = getLegacyPage(slug);
-  return page ? { title: page.title, description: page.description } : {};
+  return page ? pageMetadata({ title: page.title, description: page.description, path: `/${slug}` }) : {};
 }
 
 export default async function ContentPage({ params }: PageProps) {

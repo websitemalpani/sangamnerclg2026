@@ -69,6 +69,7 @@ export function getLegacyPage(slug: string): LegacyPage | null {
   if (slug === "aqar-reports" || slug === "policies-and-procedures") transformIqacResourcePage($, slug);
   if (usesFacultyResponsiveTable(slug)) transformFacultyTables($);
   const hasGenericTables = transformGenericTables($);
+  addTableBreakPoints($);
   const hasDepartmentSuite = transformDepartmentSuite($);
   const hasIqacNavigation = transformIqacNavigation($);
   const hasLibrarySubpage = usesLibrarySubpage(slug) ? transformLibrarySubpage($) : false;
@@ -448,6 +449,24 @@ function transformFacultyTables($: cheerio.CheerioAPI) {
 // Any table not already handled by the BOS/faculty transforms: label each cell from its header so
 // phones can show one card per row instead of a clipped horizontal scroller. Rowspan cells are
 // copied into the rows they cover (hidden on desktop) so each mobile card is complete.
+// Long slash-joined labels ("UNIVERSITY/COLLEGE/INDUSTRY") and e-mail addresses have no spaces,
+// so in a narrow column they either spill into the next cell or split mid-word. Give them
+// invisible break points: after each "/", and before the "@" and the domain dots of an e-mail.
+function addTableBreakPoints($: cheerio.CheerioAPI) {
+  const escape = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  $("table td, table th").each((_, cell) => {
+    $(cell).find("*").addBack().contents().each((__, node) => {
+      if (node.type !== "text") return;
+      const text = node.data || "";
+      if (!/\S\/\S|\S@\S/.test(text)) return;
+      const html = escape(text)
+        .replace(/(\S)\/(?=\S)/g, "$1/<wbr>")
+        .replace(/([^\s@]+)@([^\s@]+)/g, (_m, user: string, domain: string) => `${user}<wbr>@${domain.replace(/\.(?=\w)/g, "<wbr>.")}`);
+      $(node).replaceWith(html);
+    });
+  });
+}
+
 function transformGenericTables($: cheerio.CheerioAPI) {
   let found = false;
   $("table").each((_, tableElement) => {
@@ -455,7 +474,17 @@ function transformGenericTables($: cheerio.CheerioAPI) {
     if (table.is(".bos-responsive-table, .faculty-table") || table.find("table").length) return;
     const rows = table.find("tr").filter((_, row) => $(row).closest("table").is(table));
     const firstHeader = rows.toArray().findIndex((row) => $(row).children("th").length > 1);
-    if (firstHeader < 0) return;
+    if (firstHeader < 0) {
+      // No column headings to label cards with. Small tables (up to 3 columns) can still
+      // drop their forced min-width on phones and simply fit the screen.
+      const columns = Math.max(0, ...rows.toArray().map((row) => $(row).children("td, th").length));
+      if (columns > 1 && columns <= 3) {
+        found = true;
+        table.addClass("resp-table resp-table--compact");
+        table.parent().addClass("resp-table-wrap");
+      }
+      return;
+    }
     // Header block: the first multi-<th> row plus following rows made only of <th> cells.
     const headerRows = [rows[firstHeader]];
     const headerSpan = Math.max(1, ...$(rows[firstHeader]).children("th").map((_, th) => Number($(th).attr("rowspan") || 1)).get());

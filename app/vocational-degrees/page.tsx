@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -6,10 +7,11 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import styles from "../arts/arts.module.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Vocational Degree Programs | Sangamner College",
   description: "Vocational Degree Programs at Sangamner College — Accounting & Taxation, Agriculture & Soil Science, Dairy Products & Processing, Hospitality & Tourism, Muktangan and Software Development.",
-};
+  path: "/vocational-degrees",
+});
 
 const departments = [
   { name: "Accounting & Taxation", href: "/vocational-degrees-account-and-taxation", icon: "/images/vocational/accounting.png", tone: "blue" },
